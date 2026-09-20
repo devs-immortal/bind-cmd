@@ -79,6 +79,9 @@ public final class Config {
 
         Map<String, List<String>> map = new HashMap<>();
         for (CommandBinding binding : combined) {
+            if (binding.getKey().isUnbound()) {
+                continue;
+            }
             map.computeIfAbsent(binding.getTranslationKey(), k -> new ArrayList<>()).addAll(binding.commands);
         }
         commandsMap = Collections.unmodifiableMap(map);

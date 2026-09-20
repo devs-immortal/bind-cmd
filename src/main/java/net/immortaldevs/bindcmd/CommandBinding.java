@@ -13,6 +13,8 @@ public class CommandBinding {
             Identifier.fromNamespaceAndPath("bindcmd", "category")
     );
 
+    private static final String CANONICAL_UNBOUND_KEY = "key.keyboard.unknown";
+
     public List<String> commands;
 
     private BindSource source = BindSource.CLIENT;
@@ -30,10 +32,21 @@ public class CommandBinding {
     public CommandBinding(List<String> commands, String translationKey, BindSource source) {
         this(commands);
         this.source = source;
-        InputConstants.Key keyFromTranslation = InputConstants.getKey(translationKey);
+        this.key = createKeyMapping(translationKey);
+    }
+
+    private static KeyMapping createKeyMapping(String translationKey) {
+        InputConstants.Key keyFromTranslation;
+        try {
+            keyFromTranslation = InputConstants.getKey(translationKey);
+        } catch (IllegalArgumentException | StringIndexOutOfBoundsException e) {
+            BindCmd.LOGGER.warn("Invalid key name '{}'; binding falls back to unbound", translationKey, e);
+            translationKey = CANONICAL_UNBOUND_KEY;
+            keyFromTranslation = InputConstants.UNKNOWN;
+        }
         int keyCode = keyFromTranslation.getValue();
         InputConstants.Type type = translationKey.startsWith("key.mouse") ? InputConstants.Type.MOUSE : InputConstants.Type.KEYBOARD;
-        this.key = new KeyMapping(translationKey, type, keyCode, CATEGORY);
+        return new KeyMapping(translationKey, type, keyCode, CATEGORY);
     }
 
     public CommandBinding(String command) {
