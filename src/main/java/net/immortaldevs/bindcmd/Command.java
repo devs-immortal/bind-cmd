@@ -15,16 +15,10 @@ public final class Command {
     private final CmdType type;
     private final String command;
 
-    private static final List<String> FUNCTIONS;
-
-    static {
-        List<String> functions = new ArrayList<>(List.of(
-                "sqrt", "cbrt", "min", "max", "floor", "ceil", "round", "abs", "sin", "cos", "tan", "asin",
-                "acos", "atan", "atan2", "sinh", "cosh", "tanh", "exp", "ln", "log", "log2", "log10"
-        ));
-        functions.sort((a, b) -> Integer.compare(b.length(), a.length()));
-        FUNCTIONS = Collections.unmodifiableList(functions);
-    }
+    private static final List<String> FUNCTIONS = List.of(
+            "sqrt", "cbrt", "min", "max", "floor", "ceil", "round", "abs", "sin", "cos", "tan", "asin",
+            "acos", "atan", "atan2", "sinh", "cosh", "tanh", "exp", "ln", "log", "log2", "log10"
+    );
 
     public Command(String command) {
         var raw = command.startsWith("@") ? getLastMessage(command) : command;
@@ -84,7 +78,8 @@ public final class Command {
             String evaluated = expression;
             try {
                 String afterVarReplace = replaceVariables(evaluated);
-                evaluated = evaluateExpression(afterVarReplace != null ? afterVarReplace : matcher.group());
+                String value = evaluateExpression(afterVarReplace != null ? afterVarReplace : evaluated);
+                evaluated = value != null ? value : (afterVarReplace != null ? afterVarReplace : matcher.group());
             } catch (Exception _) {
                 LOGGER.warn("Failed to evaluate expression '{}'. Leaving as-is", expression);
                 evaluated = matcher.group();
@@ -123,6 +118,16 @@ public final class Command {
     }
 
     private String evaluateExpression(String expression) {
+        List<String> tokens;
+        try {
+            tokens = tokenize(expression);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (tokens.size() < 2) {
+            return null;
+        }
+
         List<String> output = new ArrayList<>();
         Deque<String> operators = new ArrayDeque<>();
 
@@ -135,36 +140,55 @@ public final class Command {
                 "^", 4
         );
 
-        String tokenPattern = "((?<![\\d)])-?\\d+(?:\\.\\d+)?)|\\s*([()+\\-*/%^]|" + String.join("|", FUNCTIONS) + ")\\s*";
-        Pattern tokenRegex = Pattern.compile(tokenPattern);
-        Matcher matcher = tokenRegex.matcher(expression);
-        List<String> tokens = new ArrayList<>();
-        while (matcher.find()) {
-            String token = matcher.group().trim();
-            if (!token.isEmpty()) {
-                tokens.add(token);
-            }
-        }
-
-        if (tokens.size() < 2) return expression;
-
+        Deque<Integer> argumentsRemaining = new ArrayDeque<>();
+        boolean expectOperand = true;
+        String previous = "";
         for (String token : tokens) {
+            if (FUNCTIONS.contains(previous) && !token.equals("(")) {
+                throw new IllegalArgumentException("Expected function arguments: " + expression);
+            }
             if (token.equals("(")) {
+                if (!expectOperand) throw new IllegalArgumentException("Missing operator: " + expression);
+                argumentsRemaining.addLast(FUNCTIONS.contains(previous)
+                        ? switch (previous) {
+                            case "min", "max", "atan2", "log" -> 2;
+                            default -> 1;
+                        } : -1);
                 operators.addLast(token);
             } else if (token.equals(")")) {
-                while (!operators.isEmpty() && !operators.getLast().equals("(")) {
+                if (expectOperand || argumentsRemaining.isEmpty()) {
+                    throw new IllegalArgumentException("Unexpected ')': " + expression);
+                }
+                int remaining = argumentsRemaining.removeLast();
+                if (remaining != -1 && remaining != 1) {
+                    throw new IllegalArgumentException("Wrong argument count: " + expression);
+                }
+                while (!operators.getLast().equals("(")) {
                     output.add(operators.removeLast());
                 }
-                if (!operators.isEmpty() && operators.getLast().equals("(")) {
-                    operators.removeLast();
+                operators.removeLast();
+                if (remaining != -1) output.add(operators.removeLast());
+            } else if (token.equals(",")) {
+                if (expectOperand || argumentsRemaining.isEmpty() || argumentsRemaining.getLast() <= 1) {
+                    throw new IllegalArgumentException("Unexpected argument separator: " + expression);
                 }
+                argumentsRemaining.addLast(argumentsRemaining.removeLast() - 1);
+                while (!operators.getLast().equals("(")) {
+                    output.add(operators.removeLast());
+                }
+                expectOperand = true;
             } else if (isDouble(token)) {
+                if (!expectOperand) throw new IllegalArgumentException("Missing operator: " + expression);
                 output.add(token);
-            } else if (precedence.containsKey(token) || FUNCTIONS.contains(token)) {
-                int tokenPrec = FUNCTIONS.contains(token) ? 5 : precedence.get(token);
+                expectOperand = false;
+            } else if (FUNCTIONS.contains(token)) {
+                if (!expectOperand) throw new IllegalArgumentException("Missing operator: " + expression);
+                operators.addLast(token);
+            } else if (precedence.containsKey(token)) {
+                if (expectOperand) throw new IllegalArgumentException("Missing operand: " + expression);
+                int tokenPrec = precedence.get(token);
                 while (!operators.isEmpty() && !operators.getLast().equals("(")) {
-                    String last = operators.getLast();
-                    int lastPrec = FUNCTIONS.contains(last) ? 5 : precedence.getOrDefault(last, 0);
+                    int lastPrec = precedence.get(operators.getLast());
                     boolean leftAssoc = !token.equals("^");
                     if (tokenPrec < lastPrec || (tokenPrec == lastPrec && leftAssoc)) {
                         output.add(operators.removeLast());
@@ -173,10 +197,16 @@ public final class Command {
                     }
                 }
                 operators.addLast(token);
+                expectOperand = true;
             }
+            previous = token;
         }
+        if (expectOperand) throw new IllegalArgumentException("Missing operand: " + expression);
 
         while (!operators.isEmpty()) {
+            if (operators.getLast().equals("(")) {
+                throw new IllegalArgumentException("Unmatched '(': " + expression);
+            }
             output.add(operators.removeLast());
         }
 
@@ -225,14 +255,88 @@ public final class Command {
             }
         }
 
-        if (stack.isEmpty()) return expression;
-        double result = stack.getFirst();
-        if (Double.isNaN(result)) return expression;
+        if (stack.size() != 1) {
+            throw new IllegalArgumentException("Malformed expression: " + expression);
+        }
+        double result = stack.removeLast();
+        if (Double.isNaN(result)) throw new ArithmeticException("Result is NaN");
         if (Double.isInfinite(result)) return "∞";
         if (result % 1.0 == 0.0 && Math.abs(result) <= Long.MAX_VALUE) {
             return Long.toString((long) result);
         }
         return Double.toString(result);
+    }
+
+    private List<String> tokenize(String expression) {
+        List<String> tokens = new ArrayList<>();
+        int i = 0;
+        int n = expression.length();
+        while (i < n) {
+            char c = expression.charAt(i);
+            if (Character.isWhitespace(c)) {
+                i++;
+            } else if (c == '-' && !isOperand(tokens)) {
+                int end = scanNumber(expression, i);
+                tokens.add(end > i ? expression.substring(i, end) : "-");
+                i = Math.max(end, i + 1);
+            } else if (c == '.' || Character.isDigit(c)) {
+                int end = scanNumber(expression, i);
+                if (end == i) throw new IllegalArgumentException("Unexpected character: " + c);
+                tokens.add(expression.substring(i, end));
+                i = end;
+            } else if (Character.isLetter(c)) {
+                int end = i + 1;
+                while (end < n && (Character.isLetterOrDigit(expression.charAt(end)) || expression.charAt(end) == '_')) {
+                    end++;
+                }
+                String word = expression.substring(i, end);
+                if (!FUNCTIONS.contains(word)) {
+                    throw new IllegalArgumentException("Unknown identifier: " + word);
+                }
+                tokens.add(word);
+                i = end;
+            } else if ("()+-*/%^,".indexOf(c) >= 0) {
+                tokens.add(String.valueOf(c));
+                i++;
+            } else {
+                throw new IllegalArgumentException("Unexpected character: " + c);
+            }
+        }
+        return tokens;
+    }
+
+    private static int scanNumber(String expression, int start) {
+        int i = start;
+        int n = expression.length();
+        if (i < n && expression.charAt(i) == '-') i++;
+        boolean hasMantissa = false;
+        while (i < n && Character.isDigit(expression.charAt(i))) {
+            i++;
+            hasMantissa = true;
+        }
+        if (i < n && expression.charAt(i) == '.' && i + 1 < n && Character.isDigit(expression.charAt(i + 1))) {
+            i++;
+            while (i < n && Character.isDigit(expression.charAt(i))) i++;
+            hasMantissa = true;
+        }
+        if (!hasMantissa) return start;
+        if (i < n && (expression.charAt(i) == 'e' || expression.charAt(i) == 'E')) {
+            int exponentEnd = i + 1;
+            if (exponentEnd < n && (expression.charAt(exponentEnd) == '+' || expression.charAt(exponentEnd) == '-')) {
+                exponentEnd++;
+            }
+            if (exponentEnd < n && Character.isDigit(expression.charAt(exponentEnd))) {
+                while (exponentEnd < n && Character.isDigit(expression.charAt(exponentEnd))) exponentEnd++;
+                i = exponentEnd;
+            }
+        }
+        return i;
+    }
+
+    private boolean isOperand(List<String> tokens) {
+        if (tokens.isEmpty()) return false;
+        String last = tokens.getLast();
+        return last.equals(")") || isDouble(last);
     }
 
     private static double getResult(String token, double operand1, double operand2) {
