@@ -3,10 +3,11 @@ package net.immortaldevs.bindcmd.config;
 import static net.immortaldevs.bindcmd.BindCmd.LOGGER;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,10 +29,13 @@ public final class ConfigLoader {
             return Collections.emptyList();
         }
 
-        try (FileInputStream stream = new FileInputStream(file)) {
-            byte[] contentBytes = stream.readAllBytes();
+        try {
+            byte[] contentBytes = Files.readAllBytes(file.toPath());
             String content = new String(contentBytes, StandardCharsets.UTF_8);
             return decode(content);
+        } catch (NoSuchFileException e) {
+            LOGGER.debug("Config file {} does not exist yet; treating as empty", file.getAbsolutePath());
+            return Collections.emptyList();
         } catch (Exception e) {
             LOGGER.error("Failed to read config file {}. Treating as empty", file.getAbsolutePath(), e);
             return Collections.emptyList();
