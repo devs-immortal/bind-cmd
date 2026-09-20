@@ -1,6 +1,7 @@
 package net.immortaldevs.bindcmd.config;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.immortaldevs.bindcmd.BindSource;
@@ -35,27 +36,23 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
     }
 
     public void update() {
-        KeyMapping.resetMapping();
-        Config.refresh();
-        updateChildren();
-    }
-
-    public void addBinding(CommandBinding binding) {
         rebuildEntries();
     }
 
     private void rebuildEntries() {
         clearEntries();
-        for (CommandBinding binding : Config.getBindings()) {
-            for (int i = 0; i < binding.commands.size(); i++) {
-                addEntry(new BindingEntry(binding, i));
+        for (ModConfigScreen.DraftBinding draft : parent.draftBindings) {
+            for (int i = 0; i < draft.commands.size(); i++) {
+                addEntry(new BindingEntry(draft, null, i));
             }
         }
-    }
-
-    private void updateChildren() {
-        for (BindingEntry entry : children()) {
-            entry.update();
+        for (CommandBinding binding : Config.getBindings()) {
+            if (binding.getSource() == BindSource.CLIENT) {
+                continue;
+            }
+            for (int i = 0; i < binding.commands.size(); i++) {
+                addEntry(new BindingEntry(null, binding, i));
+            }
         }
     }
 
@@ -71,6 +68,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
 
     @Environment(EnvType.CLIENT)
     public class BindingEntry extends Entry<BindingEntry> {
+        private final ModConfigScreen.DraftBinding draft;
         private final CommandBinding binding;
         private final int commandIndex;
         private final Button editButton;
@@ -78,7 +76,8 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         private final EditBox inputField;
         private boolean duplicate = false;
 
-        public BindingEntry(CommandBinding binding, int commandIndex) {
+        private BindingEntry(ModConfigScreen.DraftBinding draft, CommandBinding binding, int commandIndex) {
+            this.draft = draft;
             this.binding = binding;
             this.commandIndex = commandIndex;
             editButton = Button.builder(Component.empty(), button -> editButtonPressed())
@@ -93,18 +92,33 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                     0,
                     124,
                     16,
-                    binding.getKey().getTranslatedKeyMessage()
+                    keyLabel()
             );
             inputField.setResponder(this::inputFieldChanged);
             inputField.setMaxLength(256);
-            inputField.setValue(binding.commands.get(commandIndex));
+            inputField.setValue(commands().get(commandIndex));
             update();
         }
 
+        private List<String> commands() {
+            return draft != null ? draft.commands : binding.commands;
+        }
+
+        private Component keyLabel() {
+            return draft != null ? draft.key.getDisplayName() : binding.getKey().getTranslatedKeyMessage();
+        }
+
+        private boolean isClient() {
+            return draft != null;
+        }
+
+        private boolean isUnbound() {
+            return draft != null ? InputConstants.UNKNOWN.equals(draft.key) : binding.getKey().isUnbound();
+        }
+
         private void inputFieldChanged(String text) {
-            if (text != null && !text.trim().isEmpty()) {
-                binding.commands.set(commandIndex, text);
-                Config.refresh();
+            if (draft != null && text != null && !text.trim().isEmpty()) {
+                draft.commands.set(commandIndex, text);
             }
         }
 
@@ -112,11 +126,11 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
             Font font = BindingsListWidget.this.minecraft.font;
             int textWidth = getWidth() - editButton.getWidth() - deleteButton.getWidth() - 3;
-            boolean isClient = binding.getSource() == BindSource.CLIENT;
+            boolean isClient = isClient();
             Tooltip tooltip = null;
-            if (binding.getSource() == BindSource.SERVER) {
+            if (!isClient && binding.getSource() == BindSource.SERVER) {
                 tooltip = serverBindingTooltip;
-            } else if (binding.getSource() == BindSource.WORLD) {
+            } else if (!isClient && binding.getSource() == BindSource.WORLD) {
                 tooltip = worldBindingTooltip;
             }
 
@@ -133,7 +147,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                 inputField.extractRenderState(graphics, mouseX, mouseY, delta);
             } else {
                 int yPosition = y + height / 2 - 2;
-                String text = cutString(binding.commands.get(commandIndex), font, textWidth - 12);
+                String text = cutString(commands().get(commandIndex), font, textWidth - 12);
                 graphics.text(font, text, x, yPosition, -1);
             }
 
@@ -167,14 +181,17 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         }
 
         public void update() {
-            editButton.setMessage(binding.getKey().getTranslatedKeyMessage());
+            editButton.setMessage(keyLabel());
             duplicate = false;
 
             MutableComponent tooltip = Component.empty();
-            if (!binding.getKey().isUnbound()) {
+            if (!isUnbound()) {
                 KeyMapping[] allKeys = BindingsListWidget.this.minecraft.options.keyMappings;
                 for (KeyMapping keyBinding : allKeys) {
-                    if (keyBinding != binding.getKey() && binding.getKey().same(keyBinding)) {
+                    boolean conflicts = draft != null
+                            ? keyBinding.matches(draft.key)
+                            : keyBinding != binding.getKey() && binding.getKey().same(keyBinding);
+                    if (conflicts) {
                         if (duplicate) {
                             tooltip.append(", ");
                         }
@@ -194,30 +211,33 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                 editButton.setTooltip(null);
             }
 
-            if (BindingsListWidget.this.parent.getSelectedKeyMapping() == binding.getKey()) {
+            if (draft != null && BindingsListWidget.this.parent.getSelectedBinding() == draft) {
                 Component key = editButton.getMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE);
                 editButton.setMessage(Component.literal("> ").append(key).append(" <").withStyle(ChatFormatting.YELLOW));
             }
         }
 
         private void editButtonPressed() {
-            BindingsListWidget.this.parent.setSelectedBinding(binding);
+            if (draft == null) {
+                return;
+            }
+            BindingsListWidget.this.parent.setSelectedBinding(draft);
             BindingsListWidget.this.update();
         }
 
         private void deleteButtonPressed() {
-            binding.commands.remove(commandIndex);
-
-            if (binding.commands.isEmpty()) {
-                binding.unbind();
-                Config.remove(binding);
+            if (draft == null) {
+                return;
+            }
+            draft.commands.remove(commandIndex);
+            if (draft.commands.isEmpty()) {
+                parent.draftBindings.remove(draft);
             }
 
             BindingsListWidget list = BindingsListWidget.this;
             list.parent.clearSelectedBinding();
             list.setScrollAmount(list.scrollAmount() - 20);
 
-            list.rebuildEntries();
             list.update();
         }
 

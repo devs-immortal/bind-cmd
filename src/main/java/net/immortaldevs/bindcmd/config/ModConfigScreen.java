@@ -1,10 +1,11 @@
 package net.immortaldevs.bindcmd.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.immortaldevs.bindcmd.BindCmd;
+import net.immortaldevs.bindcmd.BindSource;
 import net.immortaldevs.bindcmd.CommandBinding;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,25 +16,38 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Environment(EnvType.CLIENT)
 public final class ModConfigScreen extends OptionsSubScreen {
-    private KeyMapping selectedKeyMapping;
+    final List<DraftBinding> draftBindings = new ArrayList<>();
+    private DraftBinding selectedBinding;
     private BindingsListWidget bindingsList;
 
     public ModConfigScreen(Screen lastScreen) {
         super(lastScreen, null, Component.translatable("text.bindcmd.config.title"));
+        for (CommandBinding binding : Config.getBindings()) {
+            if (binding.getSource() == BindSource.CLIENT) {
+                draftBindings.add(new DraftBinding(binding.commands, binding.getTranslationKey()));
+            }
+        }
     }
 
-    public void setSelectedBinding(CommandBinding binding) {
-        selectedKeyMapping = binding.getKey();
+    void setSelectedBinding(DraftBinding binding) {
+        selectedBinding = binding;
     }
 
-    public KeyMapping getSelectedKeyMapping() {
-        return selectedKeyMapping;
+    DraftBinding getSelectedBinding() {
+        return selectedBinding;
     }
 
-    public void clearSelectedBinding() {
-        selectedKeyMapping = null;
+    void clearSelectedBinding() {
+        selectedBinding = null;
+    }
+
+    public boolean isCapturingKey() {
+        return selectedBinding != null;
     }
 
     @Override
@@ -68,12 +82,8 @@ public final class ModConfigScreen extends OptionsSubScreen {
 
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent click, boolean doubled) {
-        if (selectedKeyMapping != null) {
-            for (CommandBinding binding : Config.getBindings()) {
-                if (binding.getKey() == selectedKeyMapping) {
-                    binding.setBoundMouse(click.button());
-                }
-            }
+        if (selectedBinding != null) {
+            selectedBinding.key = InputConstants.Type.MOUSE.getOrCreate(click.button());
             clearSelectedBinding();
             bindingsList.update();
             return true;
@@ -83,12 +93,8 @@ public final class ModConfigScreen extends OptionsSubScreen {
 
     @Override
     public boolean keyPressed(@NonNull KeyEvent input) {
-        if (selectedKeyMapping != null) {
-            for (CommandBinding binding : Config.getBindings()) {
-                if (binding.getKey() == selectedKeyMapping) {
-                    binding.setBoundKey(input);
-                }
-            }
+        if (selectedBinding != null) {
+            selectedBinding.key = input.isEscape() ? InputConstants.UNKNOWN : InputConstants.getKey(input);
             clearSelectedBinding();
             bindingsList.update();
             return true;
@@ -98,19 +104,40 @@ public final class ModConfigScreen extends OptionsSubScreen {
 
     @Override
     public void onClose() {
-        BindCmd.LOGGER.info("Config screen closed without saving");
+        BindCmd.LOGGER.info("Config screen closed without applying draft changes");
         super.onClose();
     }
 
     private void doneButtonPressed() {
+        List<CommandBinding> applied = new ArrayList<>(draftBindings.size());
+        for (DraftBinding draft : draftBindings) {
+            applied.add(new CommandBinding(draft.commands, draft.key.getName(), BindSource.CLIENT));
+        }
+        Config.applyClientBindings(applied);
         Config.save();
         minecraft.gui.setScreen(lastScreen);
     }
 
     private void addButtonPressed() {
-        CommandBinding binding = new CommandBinding("/");
-        Config.add(binding);
-        bindingsList.addBinding(binding);
+        draftBindings.add(new DraftBinding(List.of("/")));
         bindingsList.update();
+    }
+
+    static final class DraftBinding {
+        final List<String> commands;
+        InputConstants.Key key;
+
+        DraftBinding(List<String> commands) {
+            this(commands, InputConstants.UNKNOWN);
+        }
+
+        DraftBinding(List<String> commands, String translationKey) {
+            this(commands, InputConstants.getKey(translationKey));
+        }
+
+        DraftBinding(List<String> commands, InputConstants.Key key) {
+            this.commands = new ArrayList<>(commands);
+            this.key = key;
+        }
     }
 }

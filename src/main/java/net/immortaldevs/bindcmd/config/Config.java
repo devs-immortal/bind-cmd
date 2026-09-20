@@ -4,6 +4,7 @@ import static net.immortaldevs.bindcmd.BindCmd.LOGGER;
 
 import net.immortaldevs.bindcmd.BindSource;
 import net.immortaldevs.bindcmd.CommandBinding;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 import java.nio.file.Path;
@@ -53,6 +54,27 @@ public final class Config {
     public static void add(CommandBinding binding) {
         clientBindings.add(binding);
         updateBindings();
+    }
+
+    public static void applyClientBindings(List<CommandBinding> bindings) {
+        Set<String> staleKeys = new LinkedHashSet<>();
+        for (CommandBinding binding : clientBindings) {
+            staleKeys.add(binding.getTranslationKey());
+        }
+        for (CommandBinding binding : bindings) {
+            staleKeys.remove(binding.getTranslationKey());
+        }
+
+        clientBindings = new ArrayList<>(bindings);
+        updateBindings();
+
+        for (String key : staleKeys) {
+            KeyMapping.ALL.remove(key);
+        }
+        if (!staleKeys.isEmpty()) {
+            KeyMapping.resetMapping();
+            LOGGER.info("Removed stale key registrations {}", staleKeys);
+        }
     }
 
     public static void setServerBindings(List<ConfigEntry> data) {
