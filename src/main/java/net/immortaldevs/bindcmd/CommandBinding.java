@@ -26,7 +26,7 @@ public class CommandBinding {
     }
 
     public CommandBinding(List<String> commands) {
-        this(commands, new KeyMapping("key.keyboard.unknown", -1, CATEGORY));
+        this(commands, createKeyMapping(CANONICAL_UNBOUND_KEY));
     }
 
     public CommandBinding(List<String> commands, String translationKey, BindSource source) {
@@ -50,7 +50,7 @@ public class CommandBinding {
     }
 
     public CommandBinding(String command) {
-        this(List.of(command), new KeyMapping("key.keyboard.unknown", -1, CATEGORY));
+        this(List.of(command), createKeyMapping(CANONICAL_UNBOUND_KEY));
     }
 
     public KeyMapping getKey() {

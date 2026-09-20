@@ -55,10 +55,7 @@ public abstract class KeyMappingMixin {
             switch (cmd.getType()) {
                 case COMMAND -> networkHandler.sendCommand(cmd.getCommand());
                 case MESSAGE -> networkHandler.sendChat(cmd.getCommand());
-                case NONE -> {
-                    BindCmd.LOGGER.warn("Blank/unresolvable command '{}'. Skipping remaining commands", command);
-                    return;
-                }
+                case NONE -> BindCmd.LOGGER.debug("Skipping blank/unresolvable command '{}'", command);
             }
         }
     }

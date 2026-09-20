@@ -38,6 +38,8 @@ public final class Command {
     private CmdType getType(String command) {
         if (command.isBlank()) {
             return CmdType.NONE;
+        } else if (command.startsWith("/") && command.substring(1).isBlank()) {
+            return CmdType.NONE;
         } else if (command.startsWith("/")) {
             return CmdType.COMMAND;
         }
