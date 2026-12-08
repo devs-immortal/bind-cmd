@@ -123,7 +123,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         }
 
         @Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = BindingsListWidget.this.minecraft.font;
             int textWidth = getWidth() - editButton.getWidth() - deleteButton.getWidth() - 3;
             boolean isClient = isClient();
@@ -144,7 +144,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                 inputField.setWidth(textWidth);
                 inputField.setTooltip(tooltip);
                 inputField.setEditable(isClient);
-                inputField.extractRenderState(graphics, mouseX, mouseY, delta);
+                inputField.extractRenderState(graphics);
             } else {
                 int yPosition = y + height / 2 - 2;
                 String text = cutString(commands().get(commandIndex), font, textWidth - 12);
@@ -160,14 +160,14 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
             deleteButton.active = isClient;
             deleteButton.setX(x + getWidth() - deleteButton.getWidth());
             deleteButton.setY(y);
-            deleteButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            deleteButton.extractRenderState(graphics);
 
             if (duplicate) {
                 int j = editButton.getX() - 6;
                 graphics.fill(j, y + 2, j + 3, y + height + 2, 0xFFFF0000);
             }
 
-            editButton.extractRenderState(graphics, mouseX, mouseY, delta);
+            editButton.extractRenderState(graphics);
         }
 
         @Override
