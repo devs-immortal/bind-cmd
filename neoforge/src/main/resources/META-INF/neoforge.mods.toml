@@ -18,11 +18,11 @@ config = "bindcmd.mixins.json"
 [[dependencies.bind_cmd]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.4.0.34-beta,)"
+versionRange = "${neoforge_range}"
 side = "BOTH"
 
 [[dependencies.bind_cmd]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4,)"
+versionRange = "${minecraft_neoforge_range}"
 side = "BOTH"

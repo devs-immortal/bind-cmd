@@ -4,7 +4,7 @@ plugins {
 }
 
 neoForge {
-    version = neoforge_version
+    version = scProp('neoforge_version')
 
     runs {
         client {

@@ -1,0 +1,22 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+stonecutter.active '26.4' /* [SC] DO NOT EDIT */
+
+tasks.register('chiseledBuild') {
+    group = 'stonecutter'
+    dependsOn(stonecutter.tasks.named('build') { true })
+}
+
+tasks.register('chiseledTest') {
+    group = 'stonecutter'
+    dependsOn(stonecutter.tasks.named('test') { it.project.parent.name == 'common' })
+}
+
+tasks.register('chiseledClientGameTest') {
+    group = 'stonecutter'
+    dependsOn(stonecutter.tasks.named('runProductionClientGameTest') { it.project.parent.name == 'fabric' })
+}

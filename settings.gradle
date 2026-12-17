@@ -4,12 +4,41 @@ pluginManagement {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases/'
+        }
+        maven {
+            name = 'KikuGie Releases'
+            url = 'https://maven.kikugie.dev/releases'
+        }
         mavenCentral()
         gradlePluginPortal()
     }
 }
 
+plugins {
+    id 'dev.kikugie.stonecutter' version '0.10.1'
+}
+
+rootProject.name = 'bind-cmd'
+
 includeBuild('build-logic')
-include('common')
-include('fabric')
-include('neoforge')
+
+stonecutter {
+    kotlinController = false
+    centralScript = 'build.gradle'
+
+    create(rootProject) {
+        branch('common') {
+            versions('26.4')
+        }
+        branch('fabric') {
+            inherit('common')
+        }
+        branch('neoforge') {
+            inherit('common')
+        }
+        vcsVersion = '26.4'
+    }
+}

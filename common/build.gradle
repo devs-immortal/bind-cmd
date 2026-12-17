@@ -4,7 +4,7 @@ plugins {
 }
 
 neoForge {
-    neoFormVersion = neo_form_version
+    neoFormVersion = scProp('neo_form_version')
     addModdingDependenciesTo(sourceSets.test)
 }
 
@@ -36,9 +36,21 @@ configurations {
     }
 }
 
+def exportCommonJava = tasks.register('exportCommonJava', Sync) {
+    dependsOn(tasks.named('stonecutterGenerate'))
+    from(sourceSets.main.java)
+    into(layout.buildDirectory.dir('exportedCommon/java'))
+}
+
+def exportCommonResources = tasks.register('exportCommonResources', Sync) {
+    dependsOn(tasks.named('stonecutterGenerate'))
+    from(sourceSets.main.resources)
+    into(layout.buildDirectory.dir('exportedCommon/resources'))
+}
+
 artifacts {
-    commonJava sourceSets.main.java.sourceDirectories.singleFile
-    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+    commonJava(exportCommonJava)
+    commonResources(exportCommonResources)
 }
 
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)

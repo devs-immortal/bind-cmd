@@ -1,0 +1,11 @@
+[v26_4]
+minecraft_version = "26.4"
+minecraft_fabric_range = ">=26.4-"
+minecraft_neoforge_range = "[26.4,)"
+fabric_api_version = "0.169.2+26.4"
+fabric_api_min = "0.169.2"
+fabric_loader_min = "0.20.0"
+modmenu_version = "22.0.0-beta.2"
+neo_form_version = "26.4-1"
+neoforge_version = "26.4.0.34-beta"
+neoforge_range = "[26.4.0.34-beta,)"

@@ -38,9 +38,9 @@
     "bindcmd.mixins.json"
   ],
   "depends": {
-    "fabric-api": ">=0.169.2",
-    "fabricloader": ">=0.20.0",
-    "minecraft": ">=26.4-",
+    "fabric-api": ">=${fabric_api_min}",
+    "fabricloader": ">=${fabric_loader_min}",
+    "minecraft": "${minecraft_fabric_range}",
     "modmenu": "*"
   }
 }

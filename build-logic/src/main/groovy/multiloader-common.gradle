@@ -2,11 +2,15 @@ plugins {
     id 'java-library'
 }
 
-version = mod_version
-group = maven_group
+def sc = project.extensions.getByName('stonecutter')
+def verKey = "v${sc.current.version.replace('.', '_')}"
+ext.scProp = { String key -> sc.properties.get("${verKey}.${key}") }
+
+version = "${mod_version}+${sc.current.version}"
+group = "${maven_group}.${project.parent.name}"
 
 base {
-    archivesName = "${archives_base_name}-${project.name}"
+    archivesName = "${archives_base_name}-${project.parent.name}"
 }
 
 repositories {
@@ -14,6 +18,11 @@ repositories {
         name = 'Fabric'
         url = 'https://maven.fabricmc.net/'
     }
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases/'
+    }
+    mavenCentral()
 }
 
 java {
