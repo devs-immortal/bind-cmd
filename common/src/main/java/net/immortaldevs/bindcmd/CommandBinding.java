@@ -46,7 +46,11 @@ public class CommandBinding {
             keyFromTranslation = InputConstants.UNKNOWN;
         }
         int keyCode = keyFromTranslation.getValue();
+        //? if >=26.3 {
         InputConstants.Type type = translationKey.startsWith("key.mouse") ? InputConstants.Type.MOUSE : InputConstants.Type.KEYBOARD;
+        //?} else {
+        /*InputConstants.Type type = translationKey.startsWith("key.mouse") ? InputConstants.Type.MOUSE : InputConstants.Type.KEYSYM;*/
+        //?}
         return new KeyMapping(translationKey, type, keyCode, CATEGORY);
     }
 

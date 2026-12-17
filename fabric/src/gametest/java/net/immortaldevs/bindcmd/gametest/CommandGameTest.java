@@ -14,7 +14,11 @@ public class CommandGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         LOGGER.info("gametest CommandGameTest started");
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+            //? if >=26.2 {
             singleplayer.getConnection().waitForChunksRender();
+            //?} else {
+            /*singleplayer.getClientLevel().waitForChunksRender();*/
+            //?}
             context.waitFor(client -> client.player != null);
 
             double y = context.computeOnClient(client -> client.player.getY());

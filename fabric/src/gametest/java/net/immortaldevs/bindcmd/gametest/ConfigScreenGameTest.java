@@ -57,7 +57,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
             assertSavedBindings(context, INITIAL_BINDINGS);
 
             context.clickScreenButton(DONE_KEY);
-            context.waitFor(client -> client.gui.screen() == lastScreen);
+            context.waitFor(client -> getScreen(client) == lastScreen);
 
             context.runOnClient(_ -> assertActiveBindings(COMMITTED_BINDINGS));
             assertSavedBindings(context, COMMITTED_BINDINGS);
@@ -143,7 +143,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
     }
 
     static void withFixture(ClientGameTestContext context, Consumer<Screen> test) {
-        Screen lastScreen = context.computeOnClient(client -> client.gui.screen());
+        Screen lastScreen = context.computeOnClient(ConfigScreenGameTest::getScreen);
         if (lastScreen == null) {
             throw new AssertionError("expected a non-null initial screen to use as the parent screen");
         }
@@ -166,7 +166,7 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
         } finally {
             try {
                 context.runOnClient(client -> {
-                    client.gui.setScreen(lastScreen);
+                    setScreen(client, lastScreen);
                     for (CommandBinding binding : new ArrayList<>(Config.getBindings())) {
                         if (binding.getSource() == BindSource.CLIENT) {
                             Config.remove(binding);
@@ -208,10 +208,26 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
     }
 
     static ModConfigScreen currentScreen(Minecraft client) {
-        if (client.gui.screen() instanceof ModConfigScreen screen) {
+        if (getScreen(client) instanceof ModConfigScreen screen) {
             return screen;
         }
-        throw new AssertionError("expected config screen, found " + client.gui.screen());
+        throw new AssertionError("expected config screen, found " + getScreen(client));
+    }
+
+    private static Screen getScreen(Minecraft client) {
+        //? if >=26.2 {
+        return client.gui.screen();
+        //?} else {
+        /*return client.screen;*/
+        //?}
+    }
+
+    private static void setScreen(Minecraft client, Screen screen) {
+        //? if >=26.2 {
+        client.gui.setScreen(screen);
+        //?} else {
+        /*client.setScreen(screen);*/
+        //?}
     }
 
     private static BindingsListWidget findBindingsList(ModConfigScreen screen) {

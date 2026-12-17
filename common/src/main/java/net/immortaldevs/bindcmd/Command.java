@@ -62,7 +62,11 @@ public final class Command {
     }
 
     private ArrayListDeque<String> getChatHistory() {
+        //? if >=26.2 {
         var hud = Minecraft.getInstance().gui.hud;
+        //?} else {
+        /*var hud = Minecraft.getInstance().gui;*/
+        //?}
         var chatHud = hud.getChat();
         return chatHud.getRecentChat();
     }
