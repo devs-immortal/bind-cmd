@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+}
+
+version = mod_version
+group = maven_group
+
+base {
+    archivesName = "${archives_base_name}-${project.name}"
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+}
+
+java {
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+def licenseSuffix = archives_base_name
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE.md')) {
+        rename { "${it}_${licenseSuffix}" }
+    }
+}

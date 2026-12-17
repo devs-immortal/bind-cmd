@@ -8,3 +8,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
+includeBuild('build-logic')
+include('common')
+include('fabric')
