@@ -21,7 +21,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Run client game tests
-        run: ./gradlew runProductionClientGameTest
+        run: ./gradlew :fabric:runProductionClientGameTest
 
   build:
 
