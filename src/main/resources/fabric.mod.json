@@ -37,7 +37,6 @@
   "mixins": [
     "bindcmd.mixins.json"
   ],
-  "accessWidener": "bindcmd.accesswidener",
   "depends": {
     "fabric-api": ">=0.169.2",
     "fabricloader": ">=0.20.0",

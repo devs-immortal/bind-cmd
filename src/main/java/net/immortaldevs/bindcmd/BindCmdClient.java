@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.immortaldevs.bindcmd.config.Config;
+import net.immortaldevs.bindcmd.mixin.MinecraftServerAccessor;
 import net.minecraft.client.Minecraft;
 
 public final class BindCmdClient implements ClientModInitializer {
@@ -31,7 +32,7 @@ public final class BindCmdClient implements ClientModInitializer {
         Config.clearServerBindings();
         if (client.getSingleplayerServer() != null && client.getSingleplayerServer().isSingleplayer()) {
             var server = client.getSingleplayerServer();
-            var dir = server.storageSource.getLevelDirectory().path();
+            var dir = ((MinecraftServerAccessor) server).getStorageSource().getLevelDirectory().path();
             Config.loadWorldConfig(dir);
         }
     }

@@ -1,6 +1,7 @@
 package net.immortaldevs.bindcmd;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.immortaldevs.bindcmd.mixin.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.resources.Identifier;
@@ -78,7 +79,7 @@ public class CommandBinding {
     }
 
     public void unbind() {
-        KeyMapping.ALL.remove(getTranslationKey());
+        KeyMappingAccessor.getAll().remove(getTranslationKey());
         KeyMapping.resetMapping();
     }
 }

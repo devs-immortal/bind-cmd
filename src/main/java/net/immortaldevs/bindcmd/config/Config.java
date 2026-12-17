@@ -4,6 +4,7 @@ import static net.immortaldevs.bindcmd.BindCmd.LOGGER;
 
 import net.immortaldevs.bindcmd.BindSource;
 import net.immortaldevs.bindcmd.CommandBinding;
+import net.immortaldevs.bindcmd.mixin.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -69,7 +70,7 @@ public final class Config {
         updateBindings();
 
         for (String key : staleKeys) {
-            KeyMapping.ALL.remove(key);
+            KeyMappingAccessor.getAll().remove(key);
         }
         if (!staleKeys.isEmpty()) {
             KeyMapping.resetMapping();

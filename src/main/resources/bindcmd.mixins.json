@@ -3,7 +3,11 @@
   "minVersion": "0.8",
   "package": "net.immortaldevs.bindcmd.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MinecraftServerAccessor"
+  ],
   "client": [
+    "KeyMappingAccessor",
     "KeyMappingMixin"
   ],
   "injectors": {
