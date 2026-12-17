@@ -2,8 +2,6 @@ package net.immortaldevs.bindcmd.config;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.immortaldevs.bindcmd.BindSource;
 import net.immortaldevs.bindcmd.CommandBinding;
 import net.minecraft.ChatFormatting;
@@ -23,7 +21,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
-@Environment(EnvType.CLIENT)
 public final class BindingsListWidget extends ContainerObjectSelectionList<BindingsListWidget.BindingEntry> {
     final ModConfigScreen parent;
     private final Tooltip serverBindingTooltip = Tooltip.create(Component.translatable("text.bindcmd.config.server_setting"));
@@ -66,7 +63,6 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         return super.getRowWidth() + 32;
     }
 
-    @Environment(EnvType.CLIENT)
     public class BindingEntry extends Entry<BindingEntry> {
         private final ModConfigScreen.DraftBinding draft;
         private final CommandBinding binding;

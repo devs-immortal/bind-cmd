@@ -1,8 +1,6 @@
 package net.immortaldevs.bindcmd.config;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.immortaldevs.bindcmd.BindCmd;
 import net.immortaldevs.bindcmd.BindSource;
 import net.immortaldevs.bindcmd.CommandBinding;
@@ -19,7 +17,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.ArrayList;
 import java.util.List;
 
-@Environment(EnvType.CLIENT)
 public final class ModConfigScreen extends OptionsSubScreen {
     final List<DraftBinding> draftBindings = new ArrayList<>();
     private DraftBinding selectedBinding;
