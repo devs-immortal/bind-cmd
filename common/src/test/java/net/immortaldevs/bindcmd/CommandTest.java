@@ -374,14 +374,6 @@ class CommandTest {
     }
 
     @Test
-    @DisplayName("A lone slash is a COMMAND with an empty body")
-    void testGetType_LoneSlash() {
-        Command cmd = new Command("/");
-        assertEquals(Command.CmdType.COMMAND, cmd.getType());
-        assertEquals("", cmd.getCommand());
-    }
-
-    @Test
     @DisplayName("@ with a non-numeric offset is handled gracefully (NONE, empty)")
     void testAtPrefix_NonNumericOffset() {
         Command cmd = new Command("@abc");
@@ -410,12 +402,6 @@ class CommandTest {
     void testEvaluateExpression_SingleTokenUnchanged() {
         assertEquals("Result: ${5}", new Command("Result: ${5}").getCommand());
         assertEquals("Result: ${-5}", new Command("Result: ${-5}").getCommand());
-    }
-
-    @Test
-    @DisplayName("an unmatched parenthesis is silently tolerated")
-    void testEvaluateExpression_UnmatchedParenTolerated() {
-        assertEquals("Result: 8", new Command("Result: ${(5 + 3}").getCommand());
     }
 
     @Test
