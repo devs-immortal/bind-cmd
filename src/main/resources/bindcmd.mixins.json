@@ -6,10 +6,6 @@
   "client": [
     "KeyMappingMixin"
   ],
-  "server": [
-    "MinecraftServerMixin",
-    "ServerLevelServerEntityHandlerMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   },
