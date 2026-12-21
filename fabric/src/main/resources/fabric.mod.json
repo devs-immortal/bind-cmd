@@ -40,7 +40,9 @@
   "depends": {
     "fabric-api": ">=${fabric_api_min}",
     "fabricloader": ">=${fabric_loader_min}",
-    "minecraft": "${minecraft_fabric_range}",
+    "minecraft": "${minecraft_fabric_range}"
+  },
+  "recommends": {
     "modmenu": "*"
   }
 }
