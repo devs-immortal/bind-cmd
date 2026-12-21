@@ -215,19 +215,12 @@ public class ConfigScreenGameTest implements FabricClientGameTest {
     }
 
     private static Screen getScreen(Minecraft client) {
-        //? if >=26.2 {
+        //$ current_screen
         return client.gui.screen();
-        //?} else {
-        /*return client.screen;*/
-        //?}
     }
 
     private static void setScreen(Minecraft client, Screen screen) {
-        //? if >=26.2 {
         client.gui.setScreen(screen);
-        //?} else {
-        /*client.setScreen(screen);*/
-        //?}
     }
 
     private static BindingsListWidget findBindingsList(ModConfigScreen screen) {

@@ -44,11 +44,7 @@ public class KeybindCooldownRegressionGameTest implements FabricClientGameTest {
         TestSingleplayerContext singleplayer = context.worldBuilder()
                 .adjustSettings(settings -> settings.setAllowCommands(true))
                 .create();
-        //? if >=26.2 {
         singleplayer.getConnection().waitForChunksRender();
-        //?} else {
-        /*singleplayer.getClientLevel().waitForChunksRender();*/
-        //?}
         context.waitFor(client -> client.player != null);
         return singleplayer;
     }

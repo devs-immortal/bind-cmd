@@ -112,11 +112,7 @@ public final class ModConfigScreen extends OptionsSubScreen {
         }
         Config.applyClientBindings(applied);
         Config.save();
-        //? if >=26.2 {
         minecraft.gui.setScreen(lastScreen);
-        //?} else {
-        /*minecraft.setScreen(lastScreen);*/
-        //?}
     }
 
     private void addButtonPressed() {

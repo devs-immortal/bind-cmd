@@ -118,13 +118,12 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
             }
         }
 
-        //? if >=26.4 {
         @Override
+        //? if >=26.4 {
         public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
         //?} else {
-        /*@Override
-        public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {*/
-        //?}
+        /*public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        *///?}
             Font font = BindingsListWidget.this.minecraft.font;
             int textWidth = getWidth() - editButton.getWidth() - deleteButton.getWidth() - 3;
             boolean isClient = isClient();
@@ -145,11 +144,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                 inputField.setWidth(textWidth);
                 inputField.setTooltip(tooltip);
                 inputField.setEditable(isClient);
-                //? if >=26.4 {
                 inputField.extractRenderState(graphics);
-                //?} else {
-                /*inputField.extractRenderState(graphics, mouseX, mouseY, delta);*/
-                //?}
             } else {
                 int yPosition = y + height / 2 - 2;
                 String text = cutString(commands().get(commandIndex), font, textWidth - 12);
@@ -165,22 +160,14 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
             deleteButton.active = isClient;
             deleteButton.setX(x + getWidth() - deleteButton.getWidth());
             deleteButton.setY(y);
-            //? if >=26.4 {
             deleteButton.extractRenderState(graphics);
-            //?} else {
-            /*deleteButton.extractRenderState(graphics, mouseX, mouseY, delta);*/
-            //?}
 
             if (duplicate) {
                 int j = editButton.getX() - 6;
                 graphics.fill(j, y + 2, j + 3, y + height + 2, 0xFFFF0000);
             }
 
-            //? if >=26.4 {
             editButton.extractRenderState(graphics);
-            //?} else {
-            /*editButton.extractRenderState(graphics, mouseX, mouseY, delta);*/
-            //?}
         }
 
         @Override
@@ -232,8 +219,8 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
                 //? if >=26.2 {
                 return keyBinding.matches(draft.key);
                 //?} else {
-                /*return keyBinding.saveString().equals(draft.key.getName());*/
-                //?}
+                /*return keyBinding.saveString().equals(draft.key.getName());
+                *///?}
             }
             return keyBinding != binding.getKey() && binding.getKey().same(keyBinding);
         }

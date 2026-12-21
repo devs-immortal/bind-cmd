@@ -31,22 +31,14 @@ public class HistoryGameTest implements FabricClientGameTest {
 
     private static TestSingleplayerContext joinWorld(ClientGameTestContext context) {
         TestSingleplayerContext singleplayer = context.worldBuilder().create();
-        //? if >=26.2 {
         singleplayer.getConnection().waitForChunksRender();
-        //?} else {
-        /*singleplayer.getClientLevel().waitForChunksRender();*/
-        //?}
         context.waitFor(client -> client.player != null);
         return singleplayer;
     }
 
     private static void seedChatHistory(ClientGameTestContext context, String entry) {
         context.runOnClient(client -> {
-            //? if >=26.2 {
             var chat = client.gui.hud.getChat();
-            //?} else {
-            /*var chat = client.gui.getChat();*/
-            //?}
             chat.getRecentChat().addLast(entry);
             if (!chat.getRecentChat().contains(entry)) {
                 throw new AssertionError(
