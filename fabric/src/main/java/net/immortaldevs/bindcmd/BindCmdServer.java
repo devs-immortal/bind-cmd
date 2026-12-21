@@ -28,7 +28,9 @@ public final class BindCmdServer implements DedicatedServerModInitializer {
         });
 
         ServerEntityEvents.ENTITY_LOAD.register((entity, _) -> {
-            if (!(entity instanceof ServerPlayer player)) return;
+            if (!(entity instanceof ServerPlayer player) ) return;
+            if (!ServerPlayNetworking.canSend(player, ConfigPayload.ID)) return;
+
             ConfigPayload payload = new ConfigPayload(bindings);
             BindCmd.LOGGER.debug("Sending ConfigPayload with {} entries to {}", bindings.size(), player.getName().getString());
             ServerPlayNetworking.send(player, payload);

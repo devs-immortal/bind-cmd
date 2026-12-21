@@ -34,6 +34,7 @@ public final class BindCmdServer {
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (!(event.getEntity() instanceof ServerPlayer player)) return;
             if (!player.connection.hasChannel(ConfigPayload.ID)) return;
+
             ConfigPayload payload = new ConfigPayload(bindings);
             BindCmd.LOGGER.debug("Sending ConfigPayload with {} entries to {}", bindings.size(), player.getName().getString());
             PacketDistributor.sendToPlayer(player, payload);
