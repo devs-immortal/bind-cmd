@@ -23,6 +23,9 @@ sc.replacements {
         replace('InputConstants.Type.KEYSYM', 'InputConstants.Type.KEYBOARD')
     }
     string(sc.current.parsed >= '26.4') {
+        replace('GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta)', 'GuiGraphicsExtractor graphics, boolean hovered)')
+    }
+    string(sc.current.parsed >= '26.4') {
         replace('.extractRenderState(graphics, mouseX, mouseY, delta)', '.extractRenderState(graphics)')
     }
 }

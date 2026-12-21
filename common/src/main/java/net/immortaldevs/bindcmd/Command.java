@@ -62,7 +62,8 @@ public final class Command {
     }
 
     private ArrayListDeque<String> getChatHistory() {
-        return Minecraft.getInstance().gui.hud.getChat().getRecentChat();
+        var chatHud = Minecraft.getInstance().gui.hud.getChat();
+        return chatHud.getRecentChat();
     }
 
     private String processMessage(String message) {

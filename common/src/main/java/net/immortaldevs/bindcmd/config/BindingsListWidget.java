@@ -119,11 +119,7 @@ public final class BindingsListWidget extends ContainerObjectSelectionList<Bindi
         }
 
         @Override
-        //? if >=26.4 {
         public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered) {
-        //?} else {
-        /*public void extractContent(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
-        *///?}
             Font font = BindingsListWidget.this.minecraft.font;
             int textWidth = getWidth() - editButton.getWidth() - deleteButton.getWidth() - 3;
             boolean isClient = isClient();
