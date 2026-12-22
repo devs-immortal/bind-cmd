@@ -4,15 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.immortaldevs.bindcmd.mixin.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CommandBinding {
-    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(
-            Identifier.fromNamespaceAndPath("bindcmd", "category")
-    );
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ConfigKey.CATEGORY_ID);
 
     private static final String CANONICAL_UNBOUND_KEY = "key.keyboard.unknown";
 
