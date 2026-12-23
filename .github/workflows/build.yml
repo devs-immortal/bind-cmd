@@ -44,5 +44,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+      - name: Install Vulkan drivers
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
       - name: Run client game tests (MC ${{ matrix.minecraft }})
         run: ./gradlew :fabric:${{ matrix.minecraft }}:runProductionClientGameTest
