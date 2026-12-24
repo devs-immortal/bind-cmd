@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "${forge_range}"
+license = "MIT"
+issueTrackerURL = "https://github.com/devs-immortal/bind-cmd/issues"
+
+[[mods]]
+modId = "bind_cmd"
+version = "${version}"
+displayName = "BindCommands"
+displayURL = "https://immortaldevs.net/"
+logoFile = "assets/bindcmd/icon.png"
+authors = "kalucky0"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''Easily bind Minecraft commands to keyboard keys.'''
+
+[[dependencies.bind_cmd]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.bind_cmd]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_forge_range}"
+ordering = "NONE"
+side = "BOTH"

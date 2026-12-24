@@ -1,0 +1,61 @@
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+}
+
+repositories {
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${scProp('minecraft_version')}"
+
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${scProp('fabric_api_version')}"
+    implementation "com.terraformersmc:modmenu:${scProp('modmenu_version')}"
+
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${scProp('fabric_api_version')}"
+    productionRuntimeMods "com.terraformersmc:modmenu:${scProp('modmenu_version')}"
+}
+
+loom {
+    log4jConfigs.from rootProject.file("log4j-dev.xml")
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "bind_cmd-test"
+        enableGameTests = true
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+tasks.register("runProductionClientGameTest", ClientProductionRunTask) {
+    jvmArgs.add("-Dfabric.client.gametest")
+    useXVFB = true
+}
+
+def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+['apiElements', 'runtimeElements', 'sourcesElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+    configurations.named(variant) {
+        attributes {
+            attribute(loaderAttribute, 'fabric')
+        }
+    }
+}
+sourceSets.configureEach {
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+        configurations.named(variant) {
+            attributes {
+                attribute(loaderAttribute, 'fabric')
+            }
+        }
+    }
+}

@@ -1,0 +1,72 @@
+plugins {
+    id 'java-library'
+}
+
+def sc = project.extensions.getByName('stonecutter')
+def verKey = "v${sc.current.version.replace('.', '_')}"
+ext.scProp = { String key -> sc.properties.get("${verKey}.${key}") }
+
+sc.replacements {
+    string(sc.current.parsed >= '26.2') {
+        replace('.getClientLevel().waitForChunksRender()', '.getConnection().waitForChunksRender()')
+    }
+    string(sc.current.parsed >= '26.2') {
+        replace('.gui.getChat()', '.gui.hud.getChat()')
+    }
+    string(sc.current.parsed >= '26.2') {
+        replace('minecraft.setScreen(', 'minecraft.gui.setScreen(')
+    }
+    string(sc.current.parsed >= '26.2') {
+        replace('client.setScreen(', 'client.gui.setScreen(')
+    }
+    string(sc.current.parsed >= '26.3') {
+        replace('InputConstants.Type.KEYSYM', 'InputConstants.Type.KEYBOARD')
+    }
+    string(sc.current.parsed >= '26.4') {
+        replace('GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta)', 'GuiGraphicsExtractor graphics, boolean hovered)')
+    }
+    string(sc.current.parsed >= '26.4') {
+        replace('.extractRenderState(graphics, mouseX, mouseY, delta)', '.extractRenderState(graphics)')
+    }
+}
+
+sc.swaps {
+    put('current_screen', sc.current.parsed >= '26.2' ? 'return client.gui.screen();' : 'return client.screen;')
+}
+
+version = "${mod_version}+${sc.current.version}"
+group = "${maven_group}.${project.parent.name}"
+
+base {
+    archivesName = "${archives_base_name}-${project.parent.name}"
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases/'
+    }
+    mavenCentral()
+}
+
+java {
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+def licenseSuffix = archives_base_name
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE.md')) {
+        rename { "${it}_${licenseSuffix}" }
+    }
+}

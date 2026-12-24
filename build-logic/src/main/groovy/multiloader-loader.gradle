@@ -1,0 +1,60 @@
+plugins {
+    id 'multiloader-common'
+}
+
+def sc = project.extensions.getByName('stonecutter')
+def commonProjectPath = ":common:${sc.current.project}"
+
+configurations {
+    commonJava {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    commonResources {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    compileOnly(project(commonProjectPath)) {
+        def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
+        attributes {
+            attribute(loaderAttribute, 'common')
+        }
+    }
+    commonJava(project(path: commonProjectPath, configuration: 'commonJava'))
+    commonResources(project(path: commonProjectPath, configuration: 'commonResources'))
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+
+    def props = [
+            version                 : project.version,
+            minecraft_fabric_range  : scProp('minecraft_fabric_range'),
+            minecraft_neoforge_range: scProp('minecraft_neoforge_range'),
+            fabric_api_min          : scProp('fabric_api_min'),
+            fabric_loader_min       : scProp('fabric_loader_min'),
+            neoforge_range          : scProp('neoforge_range'),
+            minecraft_forge_range   : scProp('minecraft_forge_range'),
+            forge_range             : scProp('forge_range'),
+    ]
+    inputs.properties(props)
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+        expand props
+    }
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
