@@ -2,7 +2,6 @@ package net.immortaldevs.bindcmd;
 
 import net.immortaldevs.bindcmd.config.Config;
 import net.immortaldevs.bindcmd.config.ModConfigScreen;
-import net.immortaldevs.bindcmd.mixin.MinecraftServerAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -35,8 +34,8 @@ public final class BindCmdClient {
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post _) -> ConfigKey.tick(Minecraft.getInstance(), configKey));
 
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn _) -> onPlayerJoin(Minecraft.getInstance()));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut _) -> onPlayerDisconnect());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn _) -> ClientConnection.onJoin(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut _) -> ClientConnection.onDisconnect());
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
@@ -45,20 +44,5 @@ public final class BindCmdClient {
                 ConfigPayload.CODEC,
                 (payload, _) -> Config.setServerBindings(payload.config())
         );
-    }
-
-    private static void onPlayerJoin(Minecraft client) {
-        BindCmd.LOGGER.info("Joined world and cleared server bindings");
-        Config.clearServerBindings();
-        if (client.getSingleplayerServer() != null && client.getSingleplayerServer().isSingleplayer()) {
-            var server = client.getSingleplayerServer();
-            var dir = ((MinecraftServerAccessor) server).getStorageSource().getLevelDirectory().path();
-            Config.loadWorldConfig(dir);
-        }
-    }
-
-    private static void onPlayerDisconnect() {
-        BindCmd.LOGGER.info("Disconnected and cleared server bindings");
-        Config.clearServerBindings();
     }
 }
