@@ -44,7 +44,7 @@ stonecutter {
             inherit('common')
         }
         branch('forge') {
-            versions('26.4')
+            inherit('common')
         }
         vcsVersion = '26.4'
     }
