@@ -4,7 +4,7 @@
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/devs-immortal/bind-cmd)
 ![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-yellowgreen)
 
-The BindCommands mod allows players to bind Minecraft commands to specific keys on their keyboard, making it easier and faster to execute commands in the game. The mod is available for the [Fabric](https://fabricmc.net/) and [NeoForge](https://neoforged.net/) mod loaders.
+The BindCommands mod allows players to bind Minecraft commands to specific keys on their keyboard, making it easier and faster to execute commands in the game. The mod is available for the [Fabric](https://fabricmc.net/), [NeoForge](https://neoforged.net/), and [Forge](https://minecraftforge.net/) mod loaders.
 
 ## Features
 
@@ -14,7 +14,7 @@ The BindCommands mod allows players to bind Minecraft commands to specific keys 
 
 ## Installation
 
-1. Download and install [Fabric](https://fabricmc.net/use/installer/) or [NeoForge](https://neoforged.net/) for Minecraft 26.4.
+1. Download and install [Fabric](https://fabricmc.net/use/installer/), [NeoForge](https://neoforged.net/) or [Forge](https://files.minecraftforge.net/) for Minecraft 26.4.
 2. Download the BindCommands mod. On Fabric, also download [Fabric API](https://modrinth.com/mod/fabric-api) and [Mod Menu](https://github.com/TerraformersMC/ModMenu).
 3. Place the downloaded mod files in the "mods" folder located in your Minecraft game directory.
 4. Launch Minecraft with your mod loader and enjoy the mod!
@@ -23,7 +23,7 @@ The BindCommands mod allows players to bind Minecraft commands to specific keys 
 
 To use the BindCommands mod, follow these steps:
 
-1. Open the mod settings from the mod menu on Fabric or the mod list on NeoForge.
+1. Open the mod settings from the mod menu on Fabric or the mod list on NeoForge or Forge.
 2. Add a new binding by clicking the "Add Command" button.
 3. Enter the Minecraft command you want to execute or the message you want to send.
 4. Choose a key to bind the command to.
