@@ -43,9 +43,11 @@ processResources {
             fabric_api_min          : scProp('fabric_api_min'),
             fabric_loader_min       : scProp('fabric_loader_min'),
             neoforge_range          : scProp('neoforge_range'),
+            minecraft_forge_range   : scProp('minecraft_forge_range'),
+            forge_range             : scProp('forge_range'),
     ]
     inputs.properties(props)
-    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
         expand props
     }
 }
