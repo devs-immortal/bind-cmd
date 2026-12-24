@@ -20,7 +20,7 @@ public final class ConfigLoader {
     private final File runDirectory;
 
     public ConfigLoader(File runDirectory) {
-        this.runDirectory = runDirectory;
+        this.runDirectory = runDirectory.getAbsoluteFile();
     }
 
     public List<ConfigEntry> read() {
